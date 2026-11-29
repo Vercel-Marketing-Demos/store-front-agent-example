@@ -81,8 +81,11 @@ export function VercelTip({
   align = "left",
   side = "bottom",
   always = false,
+  heading,
 }: {
   product: string;
+  /** Replaces the card's "▲ product" title, for a product with its own logo. */
+  heading?: React.ReactNode;
   children: React.ReactNode;
   href?: string;
   linkLabel?: string;
@@ -138,7 +141,7 @@ export function VercelTip({
           className={`absolute z-[60] ${side === "top" ? "bottom-full pb-2" : "top-full pt-2"} ${align === "right" ? "right-0" : "left-0"}`}
         >
           <span className="block w-72 rounded-xl bg-neutral-900 p-3 text-left text-xs leading-relaxed font-normal text-neutral-200 shadow-lg">
-            <span className="mb-1 block text-sm font-semibold text-white">▲ {product}</span>
+            <span className="mb-1 block text-sm font-semibold text-white">{heading ?? `▲ ${product}`}</span>
             {children}
             {href && (
               <a href={href} target="_blank" rel="noreferrer" className="mt-2 block font-medium text-white underline underline-offset-2 hover:no-underline">
