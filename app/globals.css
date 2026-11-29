@@ -11,8 +11,40 @@
   --color-sage: #c4cab7;
   --color-sand: #f3ebdf;
   --color-clay: #b8673a;
+
+  /* Holiday accents for the winter home page. */
+  --color-berry: #9e3a32;
+  --color-frost: #eef3f5;
+  --color-ice: #c9d6dc;
 }
 
 body {
   @apply bg-neutral-50 text-neutral-900 antialiased;
+}
+
+/* Falling snow on the home page (components/home/art.tsx). Each flake sets its own position,
+   size, speed and drift; with reduced motion they rest where --rest puts them. */
+.snowflake {
+  position: absolute;
+  top: -12px;
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: 0 0 4px rgb(255 255 255 / 0.8);
+  animation: snowfall linear infinite;
+}
+
+@keyframes snowfall {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(var(--drift, 0px), 800px, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowflake {
+    animation: none;
+    transform: translateY(var(--rest, 0px));
+  }
 }
