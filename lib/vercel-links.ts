@@ -8,6 +8,8 @@ export const VERCEL_LINKS = {
   project: dashboard("northern-goods-store"),
   /** This store's deployments, including each pull request's preview. */
   deployments: dashboard("northern-goods-store/deployments"),
+  /** The eve docs: the framework Scout is built with. Not a dashboard page, so it ignores TEAM. */
+  eve: "https://eve.dev/docs",
   /** Scout's agent runs: every chat turn, with its model, tools and cost. */
   agentRuns: dashboard("scout-agent/observability/agent-runs"),
   /** Scout's sandboxes, where photo checks run. */
