@@ -11,6 +11,38 @@
   --color-sage: #c4cab7;
   --color-sand: #f3ebdf;
   --color-clay: #b8673a;
+
+  /* Approved winter accents, for the holiday season only (brand kit palette.md). */
+  --color-berry: #9b3b33;
+  --color-frost: #eef2f1;
+  --color-ice: #c8d5d8;
+  --color-candlelight: #e9b85c;
+}
+
+/* Slow, ambient snowfall over the winter hero. Decorative only, and still under reduced motion. */
+@keyframes snowfall {
+  from {
+    transform: translate3d(0, -10vh, 0);
+  }
+  to {
+    transform: translate3d(2rem, 90vh, 0);
+  }
+}
+
+.snowflake {
+  position: absolute;
+  top: 0;
+  border-radius: 9999px;
+  background: var(--color-frost);
+  opacity: 0.8;
+  animation: snowfall linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowflake {
+    animation: none;
+    display: none;
+  }
 }
 
 body {
