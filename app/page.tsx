@@ -5,7 +5,7 @@ import ShopPage from "@/app/shop/page";
 
 import { AskScoutButton } from "@/components/agent/ask-scout";
 import { VercelTip } from "@/components/demo-mode";
-import { HeroLandscape, KitchenScene, TrailScene } from "@/components/home/art";
+import { KitchenScene, TrailScene } from "@/components/home/art";
 import { ProductCard } from "@/components/product-card";
 import { brandHomeFlag, scoutEnabledFlag } from "@/lib/flags";
 import { formatPrice } from "@/lib/format";
@@ -28,7 +28,7 @@ const LAYERS = [
 ];
 const HOME_GOODS = ["stovetop-kettle", "enamel-mug-set", "camp-blanket", "cedar-candle"];
 
-const SCOUT_PROMPTS = ["Warm layers for a fall hike", "Does the fleece run small?", "A gift under $50", "Where's my order?"];
+const SCOUT_PROMPTS = ["Warm layers for a winter hike", "Does the fleece run small?", "A gift under $50", "Where's my order?"];
 
 export default async function HomePage(props: { searchParams: Promise<{ category?: string }> }) {
   const [brandHome, scout] = await evaluate([brandHomeFlag, scoutEnabledFlag]);
@@ -42,7 +42,7 @@ export default async function HomePage(props: { searchParams: Promise<{ category
     <div data-full-bleed>
       <Hero scout={scout} />
 
-      <Section eyebrow="Shop by category" title="Everything for out there, and back home.">
+      <Section eyebrow="Shop by category" title="Everything for the cold out there, and the warm back home.">
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           {CATEGORY_TILES.map((tile) => (
             <CategoryTile key={tile.category} {...tile} image={products.get(tile.slug)?.image} />
@@ -50,7 +50,7 @@ export default async function HomePage(props: { searchParams: Promise<{ category
         </div>
       </Section>
 
-      <Section eyebrow="Field favorites" title="The pieces our customers reach for first." action={{ href: "/shop", label: "Shop all" }}>
+      <Section eyebrow="Winter favorites" title="Warm layers for the first snow." action={{ href: "/shop", label: "Shop all" }}>
         <ProductRow products={pick(FAVORITES)} />
       </Section>
 
@@ -61,7 +61,7 @@ export default async function HomePage(props: { searchParams: Promise<{ category
 
       {scout && <MeetScout />}
 
-      <Section eyebrow="For the home" title="Slow mornings, well equipped." action={{ href: "/shop?category=Home", label: "Shop home" }}>
+      <Section eyebrow="For the home" title="Long nights, a warm kitchen." action={{ href: "/shop?category=Home", label: "Shop home" }}>
         <div className="mb-10 overflow-hidden rounded-3xl">
           <KitchenScene className="aspect-[5/2] w-full min-h-56" />
         </div>
@@ -75,26 +75,59 @@ export default async function HomePage(props: { searchParams: Promise<{ category
 
 function Hero({ scout }: { scout: boolean }) {
   return (
-    <section className="relative isolate flex h-[78vh] min-h-[540px] max-h-[760px] overflow-hidden bg-sand">
-      <HeroLandscape className="absolute inset-0 -z-10 size-full" />
+    <section className="relative isolate flex h-[78vh] min-h-[540px] max-h-[760px] overflow-hidden bg-frost">
+      {/* The brand kit's approved winter hero (brand/assets/winter-hero.svg). */}
+      <img
+        src="/seasonal/winter-hero.svg"
+        alt=""
+        aria-hidden
+        width={1600}
+        height={900}
+        className="absolute inset-0 -z-10 size-full object-cover object-bottom"
+      />
+      <Snowfall />
       <div className="mx-auto w-full max-w-6xl px-4 pt-14 sm:pt-24">
-        <p className="text-xs font-medium tracking-[0.25em] text-moss uppercase">Outdoor · Home</p>
+        <p className="text-xs font-medium tracking-[0.25em] text-pine uppercase">The Holiday Edit</p>
         <h1 className="mt-4 max-w-2xl font-display text-5xl leading-[1.05] tracking-tight text-forest sm:text-7xl">Made for the long way round.</h1>
         <p className="mt-5 max-w-md text-base leading-relaxed text-pine sm:text-lg">
-          Gear and goods in honest materials, built for early starts, long trails and slow mornings.
+          Warm layers for the first snow, and gifts that last well past the holidays. Built for early starts, long nights and slow mornings.
         </p>
         <div className="mt-8 flex flex-wrap items-center gap-3">
-          <Link href="/shop" className="rounded-full bg-forest px-6 py-3 text-sm font-medium text-sand shadow-sm hover:bg-pine">
-            Shop the collection
+          <Link href="/shop" className="rounded-full bg-berry px-6 py-3 text-sm font-medium text-sand shadow-sm hover:bg-forest">
+            Shop the Holiday Edit
           </Link>
           {scout && (
-            <AskScoutButton className="rounded-full bg-white/70 px-6 py-3 text-sm font-medium text-forest ring-1 ring-forest/20 backdrop-blur hover:bg-white">
-              Ask Scout what to pack
+            <AskScoutButton
+              prompt="A gift for someone who's always outside"
+              className="rounded-full bg-frost/80 px-6 py-3 text-sm font-medium text-forest ring-1 ring-forest/20 backdrop-blur hover:bg-frost"
+            >
+              Ask Scout for gift ideas
             </AskScoutButton>
           )}
         </div>
       </div>
     </section>
+  );
+}
+
+// A few slow flakes drifting over the hero: [left %, size px, duration s, delay s].
+const FLAKES: [number, number, number, number][] = [
+  [4, 4, 22, -3], [11, 3, 28, -15], [19, 5, 25, -8], [27, 3, 31, -20], [34, 4, 24, -1],
+  [42, 3, 29, -12], [49, 5, 27, -6], [57, 3, 33, -18], [63, 4, 23, -10], [70, 3, 30, -4],
+  [77, 5, 26, -14], [84, 3, 32, -9], [90, 4, 25, -22], [96, 3, 28, -2],
+];
+
+function Snowfall() {
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+      {FLAKES.map(([left, size, duration, delay]) => (
+        <span
+          key={left}
+          className="snowflake"
+          style={{ left: `${left}%`, width: size, height: size, animationDuration: `${duration}s`, animationDelay: `${delay}s` }}
+        />
+      ))}
+    </div>
   );
 }
 
@@ -151,16 +184,16 @@ function ProductRow({ products }: { products: Product[] }) {
 
 function LayeringEdit({ layers, scout }: { layers: { role: string; product: Product }[]; scout: boolean }) {
   return (
-    <section className="bg-sand">
+    <section className="bg-frost">
       <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:py-20 lg:grid-cols-2 lg:gap-16">
         <div className="overflow-hidden rounded-3xl">
           <TrailScene className="aspect-[8/9] w-full" />
         </div>
         <div>
-          <p className="text-xs font-medium tracking-[0.2em] text-moss uppercase">The layering edit</p>
-          <h2 className="mt-2 font-display text-3xl tracking-tight text-forest sm:text-5xl">Three layers, any weather.</h2>
+          <p className="text-xs font-medium tracking-[0.2em] text-pine uppercase">The winter layering edit</p>
+          <h2 className="mt-2 font-display text-3xl tracking-tight text-forest sm:text-5xl">Three layers for the cold.</h2>
           <p className="mt-4 max-w-md leading-relaxed text-pine">
-            A base that handles sweat, a mid that holds warmth, and a shell that keeps out wind and rain. Add or shed one as the day changes.
+            A base that handles sweat, a mid that holds warmth, and a shell that keeps out wind and snow. Add or shed one as the short day changes.
           </p>
           <ol className="mt-8 divide-y divide-forest/10 border-y border-forest/10">
             {layers.map(({ role, product }) => (
@@ -168,7 +201,7 @@ function LayeringEdit({ layers, scout }: { layers: { role: string; product: Prod
                 <Link href={`/products/${product.slug}`} className="group flex items-center gap-4 py-4">
                   <img src={product.image} alt="" width={64} height={64} className="size-16 rounded-xl object-cover" />
                   <span className="flex-1">
-                    <span className="block text-xs tracking-[0.2em] text-moss uppercase">{role}</span>
+                    <span className="block text-xs tracking-[0.2em] text-pine uppercase">{role}</span>
                     <span className="block font-medium text-forest group-hover:underline">{product.name}</span>
                   </span>
                   <span className="text-sm text-pine">{formatPrice(product.priceCents)}</span>
@@ -178,7 +211,7 @@ function LayeringEdit({ layers, scout }: { layers: { role: string; product: Prod
           </ol>
           {scout && (
             <AskScoutButton
-              prompt="Help me pick layers for a cold, wet hike."
+              prompt="Help me pick layers for a cold, snowy hike."
               className="mt-8 rounded-full bg-forest px-6 py-3 text-sm font-medium text-sand hover:bg-pine"
             >
               Ask Scout to build your layers
@@ -229,9 +262,9 @@ function MeetScout() {
             </span>
           </div>
           <div className="mt-4 space-y-3">
-            <p className="ml-auto max-w-[80%] rounded-2xl bg-forest px-3 py-2 text-sand">I run cold. What should I wear for a fall hike?</p>
+            <p className="ml-auto max-w-[80%] rounded-2xl bg-forest px-3 py-2 text-sand">I run cold. What should I wear for a winter hike?</p>
             <p className="max-w-[90%] leading-relaxed">
-              Start with the Merino Base Layer, add the Fleece Half-Zip for warmth, and keep the Trail Shell Jacket in your pack for wind and rain. Want me
+              Start with the Merino Base Layer, add the Fleece Half-Zip for warmth, and keep the Trail Shell Jacket in your pack for wind and snow. Want me
               to add all three to your cart?
             </p>
             <p className="ml-auto max-w-[80%] rounded-2xl bg-forest px-3 py-2 text-sand">Yes, in a medium.</p>
