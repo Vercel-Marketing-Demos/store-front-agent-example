@@ -5,38 +5,39 @@ import ShopPage from "@/app/shop/page";
 
 import { AskScoutButton } from "@/components/agent/ask-scout";
 import { VercelTip } from "@/components/demo-mode";
-import { HeroLandscape, KitchenScene, Snowfall, TrailScene } from "@/components/home/art";
+import { KitchenScene, Snowfall, TrailScene, WinterLandscape } from "@/components/home/art";
 import { ProductCard } from "@/components/product-card";
 import { brandHomeFlag, scoutEnabledFlag } from "@/lib/flags";
 import { formatPrice } from "@/lib/format";
 import { getProductsBySlugs, type Product } from "@/lib/store";
 import { VERCEL_LINKS } from "@/lib/vercel-links";
 
-// The brand's front door: a hero, the categories, a few curated edits, and Scout. The full
+// The brand's front door, dressed for winter and the holidays: a snowy hero, the categories, a gift
+// guide, a few curated edits, and Scout. The full
 // catalog lives at /shop. With the brand-home flag off, / shows that catalog instead. Rows are picked by slug, so a slug that leaves the catalog just drops out.
 const CATEGORY_TILES = [
   { category: "Apparel", slug: "fleece-half-zip", blurb: "Warm layers for cold days" },
-  { category: "Bags", slug: "daypack-20l", blurb: "Packed for holiday travel" },
-  { category: "Accessories", slug: "wool-beanie", blurb: "Stocking stuffers that matter" },
-  { category: "Home", slug: "enamel-dutch-oven", blurb: "Cook, gather, celebrate" },
+  { category: "Bags", slug: "weekender-35l", blurb: "Packed for holiday travel" },
+  { category: "Accessories", slug: "wool-beanie", blurb: "Stocking stuffers, sorted" },
+  { category: "Home", slug: "enamel-dutch-oven", blurb: "Hosting the holiday table" },
 ];
-const FAVORITES = ["down-puffer-vest", "merino-crew-sweater", "trail-shell-jacket", "wool-scarf"];
 // Gifts under $50, for the holiday gift guide.
-const GIFTS = ["wool-beanie", "wool-liner-gloves", "cedar-candle", "camp-mug-insulated"];
+const GIFTS = ["wool-scarf", "wool-liner-gloves", "cedar-candle", "insulated-bottle-750"];
+const FAVORITES = ["down-puffer-vest", "merino-crew-sweater", "trail-shell-jacket", "wool-throw-pillow"];
 const LAYERS = [
   { role: "Base", slug: "merino-base-layer" },
   { role: "Mid", slug: "fleece-half-zip" },
   { role: "Shell", slug: "trail-shell-jacket" },
 ];
-const HOME_GOODS = ["stovetop-kettle", "enamel-mug-set", "camp-blanket", "cedar-candle"];
+const HOME_GOODS = ["stovetop-kettle", "enamel-mug-set", "camp-blanket", "camp-lantern"];
 
-const SCOUT_PROMPTS = ["Warm layers for a snowy hike", "A gift under $50", "Does the fleece run small?", "Where's my order?"];
+const SCOUT_PROMPTS = ["A gift under $50", "Warm layers for a snowy hike", "Does the fleece run small?", "Where's my order?"];
 
 export default async function HomePage(props: { searchParams: Promise<{ category?: string }> }) {
   const [brandHome, scout] = await evaluate([brandHomeFlag, scoutEnabledFlag]);
   if (!brandHome) return <ShopPage {...props} />;
 
-  const slugs = [...CATEGORY_TILES.map((t) => t.slug), ...FAVORITES, ...GIFTS, ...LAYERS.map((l) => l.slug), ...HOME_GOODS];
+  const slugs = [...CATEGORY_TILES.map((t) => t.slug), ...GIFTS, ...FAVORITES, ...LAYERS.map((l) => l.slug), ...HOME_GOODS];
   const products = new Map((await getProductsBySlugs([...new Set(slugs)])).map((p) => [p.slug, p]));
   const pick = (list: string[]) => list.flatMap((slug) => products.get(slug) ?? []);
 
@@ -44,7 +45,7 @@ export default async function HomePage(props: { searchParams: Promise<{ category
     <div data-full-bleed>
       <Hero scout={scout} />
 
-      <Section eyebrow="Shop by category" title="Something for everyone on your list.">
+      <Section eyebrow="Shop by category" title="Everything for the cold out there, and the warmth back home.">
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           {CATEGORY_TILES.map((tile) => (
             <CategoryTile key={tile.category} {...tile} image={products.get(tile.slug)?.image} />
@@ -52,11 +53,11 @@ export default async function HomePage(props: { searchParams: Promise<{ category
         </div>
       </Section>
 
-      <Section eyebrow="Cold-weather favorites" title="The pieces our customers reach for first snow." action={{ href: "/shop", label: "Shop all" }}>
+      <GiftGuide products={pick(GIFTS)} scout={scout} />
+
+      <Section eyebrow="Winter favorites" title="The pieces our customers reach for when it snows." action={{ href: "/shop", label: "Shop all" }}>
         <ProductRow products={pick(FAVORITES)} />
       </Section>
-
-      <GiftGuide scout={scout} gifts={pick(GIFTS)} />
 
       <LayeringEdit
         scout={scout}
@@ -79,19 +80,17 @@ export default async function HomePage(props: { searchParams: Promise<{ category
 
 function Hero({ scout }: { scout: boolean }) {
   return (
-    <section className="relative isolate flex h-[78vh] min-h-[540px] max-h-[760px] overflow-hidden bg-frost">
-      <HeroLandscape className="absolute inset-0 -z-10 size-full" />
-      <Snowfall className="absolute inset-0 -z-10" />
+    <section className="relative isolate flex h-[78vh] min-h-[540px] max-h-[760px] overflow-hidden bg-[#ecf0f3]">
+      <WinterLandscape className="absolute inset-0 -z-10 size-full" />
+      <Snowfall className="-z-10" />
       <div className="mx-auto w-full max-w-6xl px-4 pt-14 sm:pt-24">
-        <p className="inline-flex items-center gap-2 text-xs font-medium tracking-[0.25em] text-berry uppercase">
-          <span aria-hidden>❄</span> The Holiday Edit · Winter
-        </p>
-        <h1 className="mt-4 max-w-2xl font-display text-5xl leading-[1.05] tracking-tight text-forest sm:text-7xl">Warm wishes for the long winter.</h1>
+        <p className="text-xs font-medium tracking-[0.25em] text-clay uppercase">The holiday collection · Winter</p>
+        <h1 className="mt-4 max-w-2xl font-display text-5xl leading-[1.05] tracking-tight text-forest sm:text-7xl">Warm gifts for the long, cold way round.</h1>
         <p className="mt-5 max-w-md text-base leading-relaxed text-pine sm:text-lg">
-          Gifts and gear in honest materials, built for snowy trails, crisp mornings and long nights by the fire.
+          Wool, down and honest materials, for snowy trails, crackling fires and slow holiday mornings.
         </p>
         <div className="mt-8 flex flex-wrap items-center gap-3">
-          <Link href="/shop" className="rounded-full bg-berry px-6 py-3 text-sm font-medium text-sand shadow-sm hover:bg-forest">
+          <Link href="/shop" className="rounded-full bg-forest px-6 py-3 text-sm font-medium text-sand shadow-sm hover:bg-pine">
             Shop holiday gifts
           </Link>
           {scout && (
@@ -149,6 +148,48 @@ function CategoryTile({ category, blurb, image }: { category: string; blurb: str
   );
 }
 
+function GiftGuide({ products, scout }: { products: Product[]; scout: boolean }) {
+  return (
+    <section className="relative isolate overflow-hidden bg-[#7a2e26] text-sand">
+      <Snowfall count={24} className="-z-10 opacity-60" />
+      <div className="mx-auto max-w-6xl px-4 py-16 sm:py-20">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-xs font-medium tracking-[0.2em] text-[#f2b257] uppercase">The holiday gift guide</p>
+            <h2 className="mt-2 font-display text-3xl tracking-tight sm:text-4xl">Thoughtful gifts, all under $50.</h2>
+            <p className="mt-3 max-w-md text-sm leading-relaxed text-sand/80">Cozy, useful things they'll reach for all winter long.</p>
+          </div>
+          {scout ? (
+            <AskScoutButton
+              prompt="A gift under $50"
+              className="rounded-full bg-sand px-5 py-2.5 text-sm font-medium text-[#7a2e26] transition hover:bg-white"
+            >
+              Ask Scout for more ideas
+            </AskScoutButton>
+          ) : (
+            <Link href="/shop?category=Accessories" className="text-sm font-medium underline underline-offset-4 hover:no-underline">
+              Shop stocking stuffers →
+            </Link>
+          )}
+        </div>
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
+          {products.map((p) => (
+            <Link key={p.id} href={`/products/${p.slug}`} className="group block">
+              <div className="overflow-hidden rounded-xl bg-white ring-4 ring-sand/15">
+                <img src={p.image} alt={p.name} width={800} height={800} className="aspect-square w-full object-cover transition group-hover:scale-[1.02]" />
+              </div>
+              <div className="mt-3 flex items-baseline justify-between gap-2">
+                <h3 className="text-sm font-medium">{p.name}</h3>
+                <p className="text-sm text-sand/80">{formatPrice(p.priceCents)}</p>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function ProductRow({ products }: { products: Product[] }) {
   return (
     <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
@@ -159,48 +200,13 @@ function ProductRow({ products }: { products: Product[] }) {
   );
 }
 
-function GiftGuide({ gifts, scout }: { gifts: Product[]; scout: boolean }) {
-  return (
-    <section className="relative isolate overflow-hidden bg-berry text-sand">
-      <Snowfall count={40} className="absolute inset-0 -z-10 opacity-60" />
-      <div className="mx-auto max-w-6xl px-4 py-16 sm:py-20">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-medium tracking-[0.2em] text-sand/80 uppercase">The gift guide</p>
-            <h2 className="mt-2 font-display text-3xl tracking-tight sm:text-4xl">Thoughtful gifts under $50.</h2>
-            <p className="mt-3 max-w-md leading-relaxed text-sand/80">Small, well-made things for stockings, swaps, and everyone who runs cold.</p>
-          </div>
-          {scout && (
-            <AskScoutButton
-              prompt="A gift under $50"
-              className="rounded-full bg-sand px-6 py-3 text-sm font-medium text-berry hover:bg-white"
-            >
-              Ask Scout to pick a gift
-            </AskScoutButton>
-          )}
-        </div>
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {gifts.map((p) => (
-            <Link key={p.id} href={`/products/${p.slug}`} className="group block rounded-2xl bg-sand p-3 text-forest shadow-lg shadow-black/10">
-              <div className="overflow-hidden rounded-xl">
-                <img src={p.image} alt="" width={600} height={600} className="aspect-square w-full object-cover transition duration-500 group-hover:scale-105" />
-              </div>
-              <p className="mt-3 font-medium group-hover:underline">{p.name}</p>
-              <p className="text-sm text-pine">{formatPrice(p.priceCents)}</p>
-            </Link>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 function LayeringEdit({ layers, scout }: { layers: { role: string; product: Product }[]; scout: boolean }) {
   return (
-    <section className="bg-frost">
+    <section className="bg-sand">
       <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:py-20 lg:grid-cols-2 lg:gap-16">
-        <div className="overflow-hidden rounded-3xl">
+        <div className="relative isolate overflow-hidden rounded-3xl">
           <TrailScene className="aspect-[8/9] w-full" />
+          <Snowfall count={30} />
         </div>
         <div>
           <p className="text-xs font-medium tracking-[0.2em] text-moss uppercase">The layering edit</p>
@@ -238,7 +244,8 @@ function LayeringEdit({ layers, scout }: { layers: { role: string; product: Prod
 
 function MeetScout() {
   return (
-    <section className="bg-forest text-sand">
+    <section className="relative isolate overflow-hidden bg-forest text-sand">
+      <Snowfall count={36} className="-z-10 opacity-50" />
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:py-24 lg:grid-cols-2">
         <div>
           <p className="flex items-center gap-2 text-xs font-medium tracking-[0.2em] text-sage uppercase">
@@ -291,7 +298,7 @@ function MeetScout() {
 
 // The same terms Scout gives in its shipping, promotions and returns skills.
 const PROMISES = [
-  { title: "Ships next business day", body: "Every order leaves within one business day, with tracking." },
+  { title: "Ships next business day", body: "Every order leaves within one business day, with tracking. Handy for last-minute gifts." },
   { title: "Free shipping over $75", body: "A flat $6 under that." },
   { title: "30-day returns", body: "Unworn with tags? Send it back, or swap the size for free." },
   { title: "Help from Scout", body: "Sizing, orders and returns, answered in seconds.", scout: true },

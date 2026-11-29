@@ -11,40 +11,46 @@
   --color-sage: #c4cab7;
   --color-sand: #f3ebdf;
   --color-clay: #b8673a;
-
-  /* Holiday accents for the winter home page. */
-  --color-berry: #9e3a32;
-  --color-frost: #eef3f5;
-  --color-ice: #c9d6dc;
 }
 
 body {
   @apply bg-neutral-50 text-neutral-900 antialiased;
 }
 
-/* Falling snow on the home page (components/home/art.tsx). Each flake sets its own position,
-   size, speed and drift; with reduced motion they rest where --rest puts them. */
+/* Holiday home page: falling snow and twinkling lights (components/home/art.tsx). */
 .snowflake {
   position: absolute;
   top: -12px;
   border-radius: 9999px;
   background: #fff;
-  box-shadow: 0 0 4px rgb(255 255 255 / 0.8);
-  animation: snowfall linear infinite;
+  /* A faint cool edge keeps flakes visible against the pale winter sky. */
+  box-shadow: 0 0 3px rgb(90 110 130 / 0.45);
+  animation-name: snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
 }
 
 @keyframes snowfall {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
   to {
-    transform: translate3d(var(--drift, 0px), 800px, 0);
+    transform: translate3d(var(--drift, 0px), 110vh, 0);
+  }
+}
+
+.twinkle {
+  animation: twinkle 2.4s ease-in-out infinite;
+}
+
+@keyframes twinkle {
+  50% {
+    opacity: 0.35;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .snowflake {
+    display: none;
+  }
+  .twinkle {
     animation: none;
-    transform: translateY(var(--rest, 0px));
   }
 }
