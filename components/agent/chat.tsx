@@ -10,6 +10,7 @@ import { formatPrice } from "@/lib/format";
 import { SCOUT_URL, type CartToken } from "@/lib/scout-url";
 import { OPEN_SCOUT, type OpenScoutDetail } from "@/components/agent/ask-scout";
 import { useDemoMode, VercelTip } from "@/components/demo-mode";
+import { EveLogo } from "@/components/eve-logo";
 import { VERCEL_LINKS } from "@/lib/vercel-links";
 
 interface ProductCardData {
@@ -188,6 +189,10 @@ export function Chat() {
     .reverse()
     .find((m) => m.role === "user" && m.parts.some((part) => part.type === "file" && part.mediaType.startsWith("image/")))?.id;
 
+  // Demo mode's Agent Runs marker closes Scout's first reply, once that turn has finished.
+  const firstReplyId = agent.messages.find((m) => m.role === "assistant")?.id;
+  const firstTurnDone = !busy || turns.length > 1;
+
   // An assistant message shares the turn info of the user message that triggered it.
   let turnIndex = -1;
   let afterUpdate = false;
@@ -197,9 +202,9 @@ export function Chat() {
         <div>
           <p className="flex items-center gap-2 text-sm font-semibold">
             Scout
-            <VercelTip product="Agent Runs" href={VERCEL_LINKS.agentRuns}>
-              Scout is an eve agent running on Vercel. Each chat is a durable session, and every turn shows in Agent Runs with the model it used, the tools it
-              called, and what it cost.
+            <VercelTip product="eve" heading={<EveLogo className="h-3.5 w-auto" />} href={VERCEL_LINKS.eve} linkLabel="Open the eve docs">
+              Scout is built with eve, Vercel&apos;s framework for durable AI agents. Its tools, skills and instructions are files in its repo, and each chat
+              is a durable session that keeps its place, even through a redeploy.
             </VercelTip>
           </p>
           <p className="text-xs text-neutral-500">Products, sizing, orders, and your cart</p>
@@ -254,6 +259,7 @@ export function Chat() {
               narrate={narrate[turnIndex] ?? false}
               latest={turnIndex === turns.length - 1}
               photoTip={message.id === latestPhotoId}
+              runsTip={message.id === firstReplyId && firstTurnDone}
             />
           );
         })}
@@ -366,20 +372,23 @@ async function classify(message: string, recent: RecentMessage[], hasPhoto: bool
 
 // `latest` is the shopper's most recent turn: only its intent chips get demo mode's marker.
 // `photoTip` puts the Sandbox marker on this message's photo, the conversation's latest.
+// `runsTip` ends this reply with the Agent Runs marker: Scout's first reply, once it's done.
 function Message({
   message,
   info,
   narrate,
   latest = false,
   photoTip = false,
+  runsTip = false,
 }: {
   message: EveMessage;
   info?: TurnInfo;
   narrate: boolean;
   latest?: boolean;
   photoTip?: boolean;
+  runsTip?: boolean;
 }) {
-  if (message.role !== "user") return <AssistantMessage message={message} info={info} narrate={narrate} />;
+  if (message.role !== "user") return <AssistantMessage message={message} info={info} narrate={narrate} runsTip={runsTip} />;
   return (
     <div className="flex flex-col items-end gap-1">
       {message.parts.map((part, index) => {
@@ -416,7 +425,7 @@ function Message({
   );
 }
 
-function AssistantMessage({ message, info, narrate }: { message: EveMessage; info?: TurnInfo; narrate: boolean }) {
+function AssistantMessage({ message, info, narrate, runsTip }: { message: EveMessage; info?: TurnInfo; narrate: boolean; runsTip: boolean }) {
   // Several tools in one reply can return the same product; show each card once.
   // Computed up front so rendering stays free of side effects.
   const shown = new Set<string>();
@@ -445,7 +454,24 @@ function AssistantMessage({ message, info, narrate }: { message: EveMessage; inf
           return <ToolPart key={part.callId} part={part} products={cardsByCall.get(part.callId) ?? []} />;
         return null;
       })}
+      {runsTip && <AgentRunsTip />}
     </div>
+  );
+}
+
+// Demo mode only: a marker with a short label that opens upward, since it sits at the end of the
+// conversation, near the composer.
+function AgentRunsTip() {
+  const demo = useDemoMode();
+  if (!demo) return null;
+  return (
+    <p className="flex items-center gap-1.5 text-[11px] text-neutral-400">
+      <VercelTip product="Agent Runs" href={VERCEL_LINKS.agentRuns} side="top">
+        This turn is now in Agent Runs, with the model Scout used, each tool it called, how long it took and what it cost. Every turn after this one
+        shows up there too.
+      </VercelTip>
+      See this turn in Agent Runs
+    </p>
   );
 }
 
