@@ -231,6 +231,4 @@ export async function updateOrderStatus(number: string, status: OrderStatus): Pr
   return rows[0] && toOrder(rows[0]);
 }
 
-export function cartTotal(lines: CartLine[]): number {
-  return lines.reduce((sum, l) => sum + l.product.priceCents * l.quantity, 0);
-}
+export { cartTotal } from "./pricing";
