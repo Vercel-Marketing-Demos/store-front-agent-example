@@ -63,7 +63,7 @@ export async function Footer({ scout }: { scout: boolean }) {
         </div>
       </div>
       <p className="mx-auto mt-12 max-w-6xl border-t border-sand/15 px-4 pt-6 text-xs text-sand/50">
-        A demo store, built to try out Vercel. Nothing here ships for real.
+        Ship fast with Vercel agentic infrastructure.
       </p>
     </footer>
   );
