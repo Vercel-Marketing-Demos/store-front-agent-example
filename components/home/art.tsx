@@ -24,6 +24,7 @@ function Pines({ trees, fill }: { trees: [number, number, number][]; fill: strin
 }
 
 // Dawn over layered ridges. Sized to cover a wide hero; the text sits in the sky at the left.
+// The home page uses WinterLandscape over the holidays; switch back to this one after.
 export function HeroLandscape({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" className={className} aria-hidden>
@@ -176,5 +177,147 @@ export function KitchenScene({ className }: { className?: string }) {
       <path d="M1320 530 v-66 h76 v62 a4 4 0 0 1 -4 4 Z" fill="#f4f1ea" />
       <path d="M1396 478 h14 a16 16 0 0 1 0 32 h-14" fill="none" stroke="#f4f1ea" strokeWidth="9" />
     </svg>
+  );
+}
+
+// A pine with snow resting on the tip of each tier. (x, y) is the base of the trunk.
+function snowCaps(x: number, y: number, h: number): string {
+  const w = h * 0.42;
+  const cap = (top: number, bottom: number, half: number) => {
+    const depth = (bottom - top) * 0.38;
+    const reach = half * 0.38;
+    return `M${x} ${top} L${x + reach} ${top + depth} Q${x + reach * 0.4} ${top + depth * 0.82} ${x} ${top + depth * 0.95} Q${x - reach * 0.4} ${top + depth * 0.82} ${x - reach} ${top + depth} Z`;
+  };
+  return [cap(y - h * 0.62, y - h * 0.12, w * 0.5), cap(y - h * 0.82, y - h * 0.38, w * 0.4), cap(y - h, y - h * 0.6, w * 0.3)].join(" ");
+}
+
+function SnowyPines({ trees, fill, snow = "#ffffff" }: { trees: [number, number, number][]; fill: string; snow?: string }) {
+  return (
+    <g>
+      <Pines trees={trees} fill={fill} />
+      <g fill={snow}>
+        {trees.map(([x, y, h]) => (
+          <path key={`${x}-${y}`} d={snowCaps(x, y, h)} />
+        ))}
+      </g>
+    </g>
+  );
+}
+
+// The hero's ridges after the first big snow: a low winter sun, frosted ridges and snow-laden pines.
+// Same composition as HeroLandscape, so the headline still sits in the open sky at the left.
+export function WinterLandscape({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" className={className} aria-hidden>
+      <defs>
+        <linearGradient id="winter-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#dbe6ee" />
+          <stop offset="60%" stopColor="#ecf0f3" />
+          <stop offset="100%" stopColor="#f3dfd3" />
+        </linearGradient>
+        <radialGradient id="winter-sun" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#fbe3c0" />
+          <stop offset="100%" stopColor="#f4c99a" />
+        </radialGradient>
+      </defs>
+      <rect width="1600" height="900" fill="url(#winter-sky)" />
+      <circle cx="1170" cy="440" r="220" fill="#fbeadb" opacity="0.6" />
+      <circle cx="1170" cy="440" r="110" fill="url(#winter-sun)" />
+      <path d="M0 585 L170 495 L300 540 L460 420 L610 515 L760 450 L900 535 L1050 395 L1210 490 L1370 430 L1600 520 V900 H0 Z" fill="#b9c8d4" />
+      <path
+        d="M1050 395 L1120 450 L1090 446 L1070 462 L1050 444 L1025 462 L1000 446 L975 452 Z M460 420 L525 470 L497 466 L478 480 L460 464 L440 480 L418 466 L395 472 Z M170 495 L215 520 L195 520 L170 510 L150 522 L125 518 Z M1370 430 L1420 458 L1398 458 L1370 448 L1345 460 L1322 456 Z"
+        fill="#f7fafc"
+      />
+      <path d="M0 655 L130 575 L250 625 L410 515 L560 615 L700 555 L860 650 L1000 570 L1150 630 L1310 535 L1470 620 L1600 585 V900 H0 Z" fill="#dce5ec" />
+      <path d="M0 735 Q200 660 400 715 T800 700 T1200 712 T1600 672 V900 H0 Z" fill="#eef3f7" />
+      <SnowyPines
+        fill="#3d5245"
+        snow="#f4f8fb"
+        trees={[
+          [1080, 720, 90],
+          [1120, 716, 120],
+          [1160, 718, 80],
+          [1420, 690, 110],
+          [1460, 686, 140],
+          [1500, 684, 95],
+          [300, 706, 85],
+          [335, 708, 110],
+          // Near the middle, so a phone's narrow crop keeps a few trees.
+          [700, 712, 95],
+          [740, 708, 130],
+          [785, 712, 85],
+        ]}
+      />
+      <path d="M0 815 Q320 750 660 800 T1600 780 V900 H0 Z" fill="#fbfdfe" />
+      <SnowyPines
+        fill="#263022"
+        trees={[
+          [60, 830, 210],
+          [130, 820, 280],
+          [200, 826, 190],
+          [1300, 812, 200],
+          [1370, 800, 300],
+          [1450, 808, 240],
+          [1530, 815, 180],
+          [1580, 812, 260],
+        ]}
+      />
+      {/* A string of warm lights draped across the tallest front pine. */}
+      <g fill="#f2b257">
+        {[
+          [1340, 640],
+          [1362, 648],
+          [1384, 652],
+          [1404, 650],
+          [1322, 700],
+          [1348, 712],
+          [1376, 718],
+          [1404, 716],
+          [1428, 708],
+          [1310, 760],
+          [1340, 774],
+          [1372, 780],
+          [1404, 778],
+          [1436, 770],
+        ].map(([cx, cy], i) => (
+          <circle key={i} cx={cx} cy={cy} r="5" fill={i % 3 === 1 ? "#c0392b" : "#f2b257"} className="twinkle" style={{ animationDelay: `${(i % 5) * 0.45}s` }} />
+        ))}
+      </g>
+    </svg>
+  );
+}
+
+// Falling snow over any section. Flakes are placed deterministically so server and client agree,
+// and the animation stops for people who prefer reduced motion (see globals.css).
+const FLAKES = Array.from({ length: 48 }, (_, i) => ({
+  left: (i * 37) % 100,
+  size: 3 + ((i * 7) % 5),
+  duration: 9 + ((i * 13) % 10),
+  delay: -((i * 11) % 18),
+  drift: ((i * 17) % 40) - 20,
+  opacity: 0.55 + ((i * 3) % 5) / 10,
+}));
+
+export function Snowfall({ className = "", count = FLAKES.length }: { className?: string; count?: number }) {
+  return (
+    <div aria-hidden className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}>
+      {FLAKES.slice(0, count).map((f, i) => (
+        <span
+          key={i}
+          className="snowflake"
+          style={
+            {
+              left: `${f.left}%`,
+              width: f.size,
+              height: f.size,
+              opacity: f.opacity,
+              animationDuration: `${f.duration}s`,
+              animationDelay: `${f.delay}s`,
+              "--drift": `${f.drift}px`,
+            } as React.CSSProperties
+          }
+        />
+      ))}
+    </div>
   );
 }
